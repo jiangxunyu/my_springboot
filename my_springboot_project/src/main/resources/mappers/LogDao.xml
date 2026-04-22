@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxy.my_springboot_project.model.dao.LogDao">
+	<resultMap type="com.jxy.my_springboot_project.Bean.Log" id="logResultMap">
+		<result property="id" column="id"/>
+		<result property="createTime" column="create_time"/>
+		<result property="description" column="description"/>
+		<result property="exceptionDetail" column="exception_detail"/>
+		<result property="logType" column="log_type"/>
+		<result property="method" column="method"/>
+		<result property="params" column="params"/>
+		<result property="requestIp" column="request_ip"/>
+		<result property="time" column="time"/>
+		<result property="username" column="username"/>
+		<result property="address" column="address"/>
+		<result property="browser" column="browser"/>
+	</resultMap>
+
+	<sql id="table_columns">
+		id,
+		create_time,
+		description,
+		exception_detail,
+		log_type,
+		method,
+		params,
+		request_ip,
+		time,
+		username,
+		address,
+		browser
+    </sql>
+	<sql id="entity_properties">
+		#{id},
+		#{createTime},
+		#{description},
+		#{exceptionDetail},
+		#{logType},
+		#{method},
+		#{params},
+		#{requestIp},
+		#{time},
+		#{username},
+		#{address},
+		#{browser}
+	</sql>
+
+    <!-- 使用like用法：columnName like concat('%',#{columnName},'%') -->
+    <sql id="page_where">
+        <trim prefix="where" prefixOverrides="and | or ">
+			<if test="id != null">and id = #{id}</if>
+			<if test="createTime != null">and create_time = #{createTime}</if>
+            <if test="logType != null and logType != ''">and log_type = #{logType}</if>
+            <if test="exceptionDetail != null and exceptionDetail != ''">and exception_detail = #{exceptionDetail}</if>
+			<if test="time != null">and time = #{time}</if>
+            <if test="description != null and description != ''">and description like concat('%',#{description},'%') </if>
+            <if test="method != null and method != ''">and method like concat('%',#{method},'%') </if>
+            <if test="params != null and params != ''">and params like concat('%',#{params},'%')</if>
+            <if test="requestIp != null and requestIp != ''">and request_ip like concat('%',#{requestIp},'%') </if>
+            <if test="username != null and username != ''">and username like concat('%',#{username},'%')</if>
+            <if test="address != null and address != ''">and address like concat('%', #{address},'%')</if>
+            <if test="browser != null and browser != ''">and browser = #{browser}</if>
+            <if test="startTime != null">and create_time &gt;= #{startTime}</if>
+			<if test="endTime != null">and create_time &lt;= #{endTime}</if>
+			<if test="blurry != null and blurry != ''">and (
+				 username  like concat('%',#{blurry},'%') or
+				 description  like concat('%',#{blurry},'%') or
+				 address  like concat('%',#{blurry},'%') or
+				 request_ip  like concat('%',#{blurry},'%') or
+				 params  like concat('%',#{blurry},'%') or
+				 method  like concat('%',#{blurry},'%')
+				 )
+			</if>
+        </trim>
+    </sql>
+
+	<insert id="insert" parameterType="com.jxy.my_springboot_project.model.dao.LogDao">
+		insert into sys_log( <include refid="table_columns" /> )
+		values ( <include refid="entity_properties" /> )
+	</insert>
+
+	<insert id="insertBatch" parameterType="java.util.List">
+		insert into sys_log( <include refid="table_columns" /> )
+		values
+		<foreach collection="list" item="item" index="index" separator=",">
+		(
+				#{item.id},
+				#{item.createTime},
+				#{item.description},
+				#{item.exceptionDetail},
+				#{item.logType},
+				#{item.method},
+				#{item.params},
+				#{item.requestIp},
+				#{item.time},
+				#{item.username},
+				#{item.address},
+				#{item.browser}
+		)
+		</foreach>
+	</insert>
+
+	<delete id="deleteById" parameterType="long">
+		delete from sys_log
+		where id = #{id}
+	</delete>
+
+	<update id="update" parameterType="com.jxy.my_springboot_project.model.dao.LogDao">
+		update sys_log
+		<trim prefix="set" suffixOverrides=",">
+			<if test="createTime != null">create_time = #{createTime},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="exceptionDetail != null and exceptionDetail != ''">exception_detail = #{exceptionDetail},</if>
+            <if test="logType != null and logType != ''">log_type = #{logType},</if>
+            <if test="method != null and method != ''">method = #{method},</if>
+            <if test="params != null and params != ''">params = #{params},</if>
+            <if test="requestIp != null and requestIp != ''">request_ip = #{requestIp},</if>
+			<if test="time != null">time = #{time},</if>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="browser != null and browser != ''">browser = #{browser},</if>
+		</trim>
+		<where>id = #{id}</where>
+	</update>
+
+    <select id="listSelective" resultMap="logResultMap">
+        select <include refid="table_columns" />
+        from sys_log
+        <include refid="page_where" />
+	</select>
+
+	<select id="findSelective" resultMap="logResultMap">
+        select <include refid="table_columns" />
+        from sys_log
+        <where>
+        	<if test="id != null">and id = #{id}</if>
+			<if test="createTime != null">and create_time = #{createTime}</if>
+            <if test="description != null and description != ''">and description = #{description}</if>
+            <if test="exceptionDetail != null and exceptionDetail != ''">and exception_detail = #{exceptionDetail}</if>
+            <if test="logType != null and logType != ''">and log_type = #{logType}</if>
+            <if test="method != null and method != ''">and method = #{method}</if>
+            <if test="params != null and params != ''">and params = #{params}</if>
+            <if test="requestIp != null and requestIp != ''">and request_ip = #{requestIp}</if>
+			<if test="time != null">and time = #{time}</if>
+            <if test="username != null and username != ''">and username = #{username}</if>
+            <if test="address != null and address != ''">and address = #{address}</if>
+            <if test="browser != null and browser != ''">and browser = #{browser}</if>
+        </where>
+        limit 1
+	</select>
+
+    <select id="countSelective" resultType="int" >
+        select count(id) from sys_log
+        <include refid="page_where" />
+    </select>
+
+
+    <select id="findById" resultMap="logResultMap" parameterType="long" >
+		select <include refid="table_columns" />
+		from sys_log
+		where id = #{id}
+	</select>
+
+	<!-- 其他自定义SQL -->
+
+	<delete id="deleteByLogType">
+		delete from sys_log
+		where log_type = #{logType}
+	</delete>
+
+
+</mapper>

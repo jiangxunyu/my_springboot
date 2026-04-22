@@ -1,0 +1,121 @@
+server:
+  port: 9090
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/my_springboot_project?useUnicode=true&characterEncoding=utf-8&nullCatalogMeansCurrent=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: 1234
+    driver-class-name: com.mysql.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+  redis:
+    #数据库索引
+    database: 1
+    host: 127.0.0.1
+    port: 6379
+    password: 123456
+    #连接超时时间
+    timeout: 5000
+#
+#  #  #es配置
+##  data:
+##    elasticsearch:
+##      cluster-name: elasticsearch
+##      cluster-nodes: 127.0.0.1:9300
+#
+  mail:
+    # 邮箱配置
+#    host: smtp.163.com
+#    # 账号
+#    username: jiangxy2469@163.com
+#    # 注意这里不是邮箱密码，而是SMTP授权密码
+#    password: GLITKBBEVZDLNMCI
+#    port: 465
+#    protocol: smtps
+#    default-encoding: UTF-8
+    # 邮箱配置
+    host: smtp.qq.com
+    # 账号
+    username: 2469193981@qq.com
+    # 注意这里不是邮箱密码，而是SMTP授权密码
+    password: lwcmglrcpfwydida
+    port: 25
+    protocol: smtp
+    default-encoding: UTF-8
+    security:
+    user:
+      name: admin
+      password: admin
+#
+  activiti:
+    database-schema-update: true
+    history-level: full
+    check-process-definitions: false
+#
+##  通过controller返回的默认是跳转到/static/index.html
+##  引入thymeleaf组件，动态跳转会覆盖默认的静态跳转，默认就会跳转到/templates/index.html
+  thymeleaf:
+    prefix: /templates/
+    suffix: .html
+#
+mybatis:
+  mapper-locations: classpath:/dao/**/*.xml,classpath:/mappers/**/*.xml
+  type-aliases-package: com.jxy.my_springboot_project.Bean
+  configuration:
+    map-underscore-to-camel-case: true
+#
+## Mybatis-Plus 配置
+mybatis-plus:
+  # xml扫描，多个目录用逗号或者分号分隔（告诉 Mapper 所对应的 XML 文件位置）
+  mapper-locations: classpath:/dao/**/*.xml,classpath:/mappers/**/*.xml
+  typeAliasesPackage: com.jxy.my_springboot_project.Bean,com.jxy.my_springboot_project.model.pojo
+  # 以下配置均有默认值,可以不设置
+  global-config:
+    db-config:
+      #主键类型 AUTO:"数据库ID自增" INPUT:"用户输入ID",ID_WORKER:"全局唯一ID (数字类型唯一ID)", UUID:"全局唯一ID UUID";
+      id-type: AUTO
+      #字段策略 IGNORED:"忽略判断"  NOT_NULL:"非 NULL 判断")  NOT_EMPTY:"非空判断"
+      field-strategy: NOT_EMPTY
+      #数据库类型
+      db-type: MYSQL
+  configuration:
+    # 是否开启自动驼峰命名规则映射:从数据库列名到Java属性驼峰命名的类似映射
+    map-underscore-to-camel-case: true
+    # 返回map时true:当查询数据为空时字段返回为null,false:不加这个查询数据为空时，字段将被隐藏
+    call-setters-on-nulls: true
+    # 这个配置会将执行的sql打印出来，在开发或测试的时候可以用
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#
+## JWT配置
+jwt:
+  # 密匙KEY
+  secret: JWTSecret
+  # HeaderKEY
+  tokenHeader: Authorization
+  # Token前缀字符
+  tokenPrefix: jwt.
+  # 过期时间 单位秒 1天后过期=86400 7天后过期=604800
+  expiration: 86400
+  # 配置不需要认证的接口
+  antMatchers: /index/**,/login/**,/favicon.ico,/test/**
+  # 登录图形验证码
+  code-key: code-key
+#
+##登录图形验证码有效时间/分钟
+loginCode:
+  expiration: 2
+#
+##允许访问 接口开发文档
+swagger:
+  enable: true
+#
+##定时任务相关参数，其他线程池也可以使用
+task:
+  pool:
+    # 核心线程池大小
+    core-pool-size: 10
+    # 最大线程数
+    max-pool-size: 30
+    # 活跃时间
+    keep-alive-seconds: 60
+    # 队列容量
+    queue-capacity: 50

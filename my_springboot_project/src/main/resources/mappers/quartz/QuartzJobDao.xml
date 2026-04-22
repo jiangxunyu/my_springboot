@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxy.my_springboot_project.quartz.dao.QuartzJobDao">
+	<resultMap type="com.jxy.my_springboot_project.quartz.domain.QuartzJob" id="quartzJobResultMap">
+		<result property="id" column="id"/>
+		<result property="beanName" column="bean_name"/>
+		<result property="cronExpression" column="cron_expression"/>
+		<result property="isPause" column="is_pause"/>
+		<result property="jobName" column="job_name"/>
+		<result property="methodName" column="method_name"/>
+		<result property="params" column="params"/>
+		<result property="remark" column="remark"/>
+		<result property="createTime" column="create_time"/>
+	</resultMap>
+	
+	<sql id="table_columns">
+		id,
+		bean_name,
+		cron_expression,
+		is_pause,
+		job_name,
+		method_name,
+		params,
+		remark,
+		create_time
+    </sql>
+	<sql id="entity_properties">
+		#{id},
+		#{beanName},
+		#{cronExpression},
+		#{isPause},
+		#{jobName},
+		#{methodName},
+		#{params},
+		#{remark},
+		#{createTime}
+	</sql>
+
+    <!-- 使用like用法：columnName like concat('%',#{columnName},'%') -->
+    <sql id="page_where">
+        <trim prefix="where" prefixOverrides="and | or ">
+			<if test="id != null">and id = #{id}</if>
+            <if test="beanName != null and beanName != ''">and bean_name = #{beanName}</if>
+            <if test="cronExpression != null and cronExpression != ''">and cron_expression = #{cronExpression}</if>
+			<if test="isPause != null">and is_pause = #{isPause}</if>
+            <if test="jobName != null and jobName != ''">and job_name = #{jobName}</if>
+            <if test="methodName != null and methodName != ''">and method_name = #{methodName}</if>
+            <if test="params != null and params != ''">and params = #{params}</if>
+            <if test="remark != null and remark != ''">and remark = #{remark}</if>
+			<if test="createTime != null">and create_time = #{createTime}</if>
+			<if test="startTime != null">and create_time &gt;= #{startTime}</if>
+			<if test="endTime != null">and create_time &lt;= #{endTime}</if>
+        </trim>
+    </sql>
+
+	<insert id="insert" parameterType="com.jxy.my_springboot_project.quartz.domain.QuartzJob">
+		insert into quartz_job( <include refid="table_columns" /> ) 
+		values ( <include refid="entity_properties" /> )
+	</insert>
+	
+	<insert id="insertBatch" parameterType="java.util.List">		
+		insert into quartz_job( <include refid="table_columns" /> ) 
+		values 
+		<foreach collection="list" item="item" index="index" separator=",">  
+		( 
+				#{item.id},
+				#{item.beanName},
+				#{item.cronExpression},
+				#{item.isPause},
+				#{item.jobName},
+				#{item.methodName},
+				#{item.params},
+				#{item.remark},
+				#{item.createTime}
+		)
+		</foreach>
+	</insert>
+
+	<delete id="deleteById" parameterType="long">
+		delete from quartz_job
+		where id = #{id}
+	</delete>
+	
+	<update id="update" parameterType="com.jxy.my_springboot_project.quartz.domain.QuartzJob">
+		update quartz_job 
+		<trim prefix="set" suffixOverrides=",">
+            <if test="beanName != null and beanName != ''">bean_name = #{beanName},</if>
+            <if test="cronExpression != null and cronExpression != ''">cron_expression = #{cronExpression},</if>
+			<if test="isPause != null">is_pause = #{isPause},</if>
+            <if test="jobName != null and jobName != ''">job_name = #{jobName},</if>
+            <if test="methodName != null and methodName != ''">method_name = #{methodName},</if>
+            <if test="params != null and params != ''">params = #{params},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+			<if test="createTime != null">create_time = #{createTime},</if>
+		</trim>
+		<where>id = #{id}</where>
+	</update>
+
+    <select id="listSelective" resultMap="quartzJobResultMap">
+        select <include refid="table_columns" />
+        from quartz_job
+        <include refid="page_where" />
+	</select>
+
+    <select id="countSelective" resultType="int" >
+        select count(id) from quartz_job
+        <include refid="page_where" />
+    </select>
+
+
+    <select id="findById" resultMap="quartzJobResultMap" parameterType="long" >
+		select <include refid="table_columns" />
+		from quartz_job
+		where id = #{id}
+	</select>
+	
+	<!-- 其他自定义SQL -->
+
+
+</mapper>
