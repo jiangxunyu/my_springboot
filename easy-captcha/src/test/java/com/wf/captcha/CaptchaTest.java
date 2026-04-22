@@ -1,6 +1,9 @@
-package com.wf.easycaptcha;
+package com.wf.captcha;
 
 import org.junit.Test;
+
+import java.io.File;
+import java.io.FileOutputStream;
 
 /**
  * 测试类
